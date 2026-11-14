@@ -107,7 +107,6 @@ export function ModelStatus({ model, offlineReady, offline }) {
       cached: 'Starting up…',
       testing: 'Checking this device for accurate, fast results…',
       warming: 'Starting up…',
-      gate: 'Loading the dropping check…',
     };
     return (
       <div className="callout" role="status">
