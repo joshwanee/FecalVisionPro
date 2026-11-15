@@ -6,6 +6,39 @@ const GUEST_KEY = 'fecalvision-guest-session';
 const GUEST_AUTH_SESSION_KEY = 'fecalvision-guest-auth-session';
 const GUEST_MIGRATION_KEY = 'fecalvision-pending-guest-migration';
 const GUEST_OAUTH_RETRY_KEY = 'fecalvision-guest-google-retry';
+const GOOGLE_ACCOUNT_KEY = 'fecalvision-google-account';
+
+function readCachedGoogleAccount() {
+  try {
+    const stored = localStorage.getItem(GOOGLE_ACCOUNT_KEY);
+    if (!stored) return null;
+    const account = JSON.parse(stored);
+    if (typeof account?.id !== 'string' || !account.id) return null;
+    return {
+      id: account.id,
+      email: typeof account.email === 'string' ? account.email : null,
+      user_metadata: account.user_metadata && typeof account.user_metadata === 'object'
+        ? account.user_metadata
+        : {},
+      is_anonymous: false,
+    };
+  } catch (error) {
+    console.warn('Could not read the saved Google account:', error);
+    return null;
+  }
+}
+
+function saveGoogleAccount(user) {
+  try {
+    localStorage.setItem(GOOGLE_ACCOUNT_KEY, JSON.stringify({
+      id: user.id,
+      email: user.email ?? null,
+      user_metadata: user.user_metadata ?? {},
+    }));
+  } catch (error) {
+    console.warn('Could not save this device’s Google account label:', error);
+  }
+}
 
 function getErrorMessage(error) {
   if (error instanceof Error) return error.message;
@@ -110,12 +143,13 @@ function clearGuestAuthSession() {
  */
 export function useAuth() {
   const [user, setUser] = useState(null);
+  const [cachedGoogleAccount, setCachedGoogleAccount] = useState(readCachedGoogleAccount);
   const [authError, setAuthError] = useState(
     supabase ? null : 'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.',
   );
   const [signingIn, setSigningIn] = useState(false);
-  const [isGuest, setIsGuest] = useState(getGuestMode);
-  const [loading, setLoading] = useState(Boolean(supabase));
+  const [isGuest, setIsGuest] = useState(() => !cachedGoogleAccount && getGuestMode());
+  const [loading, setLoading] = useState(() => Boolean(supabase) && !cachedGoogleAccount);
   const [online, setOnline] = useState(() => navigator.onLine);
   const [syncStatus, setSyncStatus] = useState('idle');
   const [syncError, setSyncError] = useState(null);
@@ -131,6 +165,10 @@ export function useAuth() {
       const currentUser = session?.user ?? null;
       const guest = Boolean(currentUser?.is_anonymous && getGuestMode());
       if (currentUser?.is_anonymous) saveGuestAuthSession(session);
+      if (currentUser && !currentUser.is_anonymous) {
+        saveGoogleAccount(currentUser);
+        setCachedGoogleAccount(readCachedGoogleAccount());
+      }
       if (!currentUser) setSyncStatus('idle');
       setUser(currentUser?.is_anonymous && !guest ? null : currentUser);
       setIsGuest(guest);
@@ -463,9 +501,13 @@ export function useAuth() {
     }
   }, []);
 
+  const displayUser = user ?? cachedGoogleAccount;
+  const offlineAccount = !user && Boolean(cachedGoogleAccount);
+
   return {
-    user,
+    user: displayUser,
     isGuest,
+    offlineAccount,
     loading,
     authError,
     signingIn,

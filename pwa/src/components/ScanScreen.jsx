@@ -35,6 +35,7 @@ export default function ScanScreen({
   model,
   offline,
   offlineReady,
+  userId,
   install,
   inputMode,
   onOpenMenu,
@@ -177,7 +178,7 @@ export default function ScanScreen({
 
       // Keep the scan (photo + all four probabilities) in History.
       try {
-        const record = await saveScan(buildRecord(finished));
+        const record = await saveScan({ ...buildRecord(finished), cloudUserId: userId });
         requestPersistence();
         setSaved({ state: 'saved', id: record.id });
       } catch {

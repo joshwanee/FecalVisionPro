@@ -30,6 +30,7 @@ export default function Sidebar({
   helpLinkRef,
   user,
   isGuest,
+  offlineAccount,
   syncStatus,
   syncError,
   authError,
@@ -96,6 +97,11 @@ export default function Sidebar({
             {email && <span className="sidebar__user-email">{email}</span>}
           </div>
         </div>
+      )}
+      {offlineAccount && (
+        <p className="sidebar__sync" role="status">
+          Offline account — showing scan history saved on this device. Connect to sync or refresh cloud history.
+        </p>
       )}
       {syncStatus && syncStatus !== 'idle' && (
         <p className="sidebar__sync" role="status">

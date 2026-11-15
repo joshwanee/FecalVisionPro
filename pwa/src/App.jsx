@@ -95,6 +95,7 @@ export default function App() {
   const {
     user,
     isGuest,
+    offlineAccount,
     loading: authLoading,
     authError,
     signingIn,
@@ -322,6 +323,7 @@ export default function App() {
           model={model}
           offline={offline}
           offlineReady={offlineReady}
+          userId={user?.id ?? null}
           install={install}
           inputMode={inputMode}
           onInputMode={setInputMode}
@@ -329,6 +331,7 @@ export default function App() {
           helpLinkRef={helpLinkRef}
           user={user}
           isGuest={isGuest}
+          offlineAccount={offlineAccount}
           syncStatus={syncStatus}
           syncError={syncError}
           authError={authError}

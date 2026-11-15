@@ -119,13 +119,7 @@ function notifyLocalChange() {
 }
 
 export async function saveScan(record) {
-  let cloudUserId = record.cloudUserId ?? null;
-  if (supabase && !cloudUserId) {
-    const { data, error } = await supabase.auth.getSession();
-    if (error) console.warn('Could not resolve scan owner before saving locally:', error);
-    cloudUserId = data?.session?.user?.id ?? null;
-  }
-  const storedRecord = { ...record, cloudUserId, syncStatus: 'pending' };
+  const storedRecord = { ...record, cloudUserId: record.cloudUserId ?? null, syncStatus: 'pending' };
   await runStores('readwrite', [STORE, DELETIONS], (stores) => {
     stores[STORE].put(storedRecord);
     return stores[DELETIONS].delete(record.id);
