@@ -1258,8 +1258,16 @@ progress::-moz-progress-bar {
 }
 
 .saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--text-small);
   color: var(--ink-2);
+}
+
+.saved > span {
+  flex-basis: 100%;
 }
 
 /* Result actions stay at the bottom of the screen, under the thumb. */
@@ -1286,6 +1294,18 @@ progress::-moz-progress-bar {
 }
 
 /* ---- history ---------------------------------------------------------------- */
+
+.history__sticky {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--gutter)) 0;
+  padding: var(--space-4) var(--gutter) var(--space-2);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
 
 .filters {
   display: grid;

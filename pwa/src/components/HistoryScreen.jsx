@@ -93,6 +93,8 @@ export default function HistoryScreen({ showToast, onFocusChange, onGoScan, user
   const [dateFilter, setDateFilter] = useState('all');
   const [openId, setOpenId] = useState(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmDeleteRecord, setConfirmDeleteRecord] = useState(null);
+  const [confirmDeletePicked, setConfirmDeletePicked] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState(() => new Set());
@@ -329,12 +331,29 @@ export default function HistoryScreen({ showToast, onFocusChange, onGoScan, user
                   <DownloadIcon /> Save photo
                 </button>
               )}
-              <button type="button" className="button button--danger-quiet" onClick={() => remove(open)}>
+              <button
+                type="button"
+                className="button button--danger-quiet"
+                onClick={() => setConfirmDeleteRecord(open)}
+              >
                 <TrashIcon /> Delete this scan
               </button>
             </>
           }
         />
+        <ConfirmDialog
+          open={Boolean(confirmDeleteRecord)}
+          title="Delete this scan?"
+          confirmLabel="Delete scan"
+          onConfirm={() => {
+            const record = confirmDeleteRecord;
+            setConfirmDeleteRecord(null);
+            if (record) void remove(record);
+          }}
+          onCancel={() => setConfirmDeleteRecord(null)}
+        >
+          <p>This deletes this scan and its photo from this device. You can undo it briefly from the confirmation message.</p>
+        </ConfirmDialog>
       </div>
     );
   }
@@ -342,19 +361,45 @@ export default function HistoryScreen({ showToast, onFocusChange, onGoScan, user
   // ---- the list ---------------------------------------------------------
   return (
     <div className="screen">
-      <div className="history__head">
-        <h1 ref={titleRef} tabIndex={-1}>
-          History
-        </h1>
-        {(selecting || shown.length > 0) && (
-          <button
-            ref={selectRef}
-            type="button"
-            className="button button--quiet button--compact"
-            onClick={selecting ? stopSelecting : () => startSelecting()}
-          >
-            {selecting ? 'Cancel' : 'Select'}
-          </button>
+      <div className="history__sticky">
+        <div className="history__head">
+          <h1 ref={titleRef} tabIndex={-1}>
+            History
+          </h1>
+          {(selecting || shown.length > 0) && (
+            <button
+              ref={selectRef}
+              type="button"
+              className="button button--quiet button--compact"
+              onClick={selecting ? stopSelecting : () => startSelecting()}
+            >
+              {selecting ? 'Cancel' : 'Select'}
+            </button>
+          )}
+        </div>
+        {records && records.length > 0 && (
+          <div className="filters" ref={filtersRef}>
+            <label>
+              <span>Result</span>
+              <select value={resultFilter} onChange={(e) => setResultFilter(e.target.value)}>
+                {resultOptions.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Date</span>
+              <select value={dateFilter} onChange={(e) => setDateFilter(e.target.value)}>
+                {DATE_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         )}
       </div>
       <p className="lead">
@@ -382,29 +427,6 @@ export default function HistoryScreen({ showToast, onFocusChange, onGoScan, user
 
       {records && records.length > 0 && (
         <>
-          <div className="filters" ref={filtersRef}>
-            <label>
-              <span>Result</span>
-              <select value={resultFilter} onChange={(e) => setResultFilter(e.target.value)}>
-                {resultOptions.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span>Date</span>
-              <select value={dateFilter} onChange={(e) => setDateFilter(e.target.value)}>
-                {DATE_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
           <div className="history__count">
             <p className="count" role="status">
               {selecting
@@ -505,7 +527,7 @@ export default function HistoryScreen({ showToast, onFocusChange, onGoScan, user
                   type="button"
                   className="button button--danger"
                   disabled={picked.length === 0}
-                  onClick={removePicked}
+                  onClick={() => setConfirmDeletePicked(true)}
                 >
                   <TrashIcon /> Delete
                 </button>
@@ -578,6 +600,19 @@ export default function HistoryScreen({ showToast, onFocusChange, onGoScan, user
         onPick={exportPicked}
         onCancel={() => setExportOpen(false)}
       />
+
+      <ConfirmDialog
+        open={confirmDeletePicked}
+        title={`Delete ${picked.length} selected ${picked.length === 1 ? 'scan' : 'scans'}?`}
+        confirmLabel="Delete selected"
+        onConfirm={() => {
+          setConfirmDeletePicked(false);
+          void removePicked();
+        }}
+        onCancel={() => setConfirmDeletePicked(false)}
+      >
+        <p>This deletes the selected scans and their photos from this device. You can undo it briefly from the confirmation message.</p>
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={confirmClear}

@@ -6,10 +6,11 @@ import { checkDropping, markAnalysedAnyway } from '../lib/gate';
 import { buildRecord, deleteScan, requestPersistence, saveScan } from '../lib/history';
 import { ACTIVE_MODEL } from '../content/models';
 import CaptureView from './CaptureView';
+import ConfirmDialog from './ConfirmDialog';
 import ResultPanel from './ResultPanel';
 import ReviewView from './ReviewView';
 import { ModelStatus } from './StatusPanels';
-import { CameraIcon, ImageIcon, InstallIcon, RetakeIcon, WarnIcon } from './icons';
+import { CameraIcon, HistoryIcon, ImageIcon, InstallIcon, RetakeIcon, TrashIcon, WarnIcon } from './icons';
 
 /**
  * FecalVision - scan flow.
@@ -48,6 +49,7 @@ export default function ScanScreen({
   const [photo, setPhoto] = useState(null); // { blob, url } the photo taken or picked
   const [scan, setScan] = useState(null); // the finished analysis (see ResultPanel)
   const [saved, setSaved] = useState({ state: 'idle', id: null }); // idle | saved | failed | removed
+  const [confirmRemoveSaved, setConfirmRemoveSaved] = useState(false);
   const [error, setError] = useState(null);
   const [rejection, setRejection] = useState(null); // { quality } when the gate says no
   // Which of the two real steps is running, while phase === 'analysing':
@@ -334,12 +336,16 @@ export default function ScanScreen({
             <p className="saved" role="status">
               {saved.state === 'saved' && (
                 <>
-                  Saved to History on this phone.{' '}
-                  <button type="button" className="link" onClick={removeSaved}>
-                    Remove
-                  </button>{' '}
-                  <button type="button" className="link" onClick={onViewHistory}>
-                    View history
+                  <span>Saved to History on this phone.</span>
+                  <button
+                    type="button"
+                    className="button button--danger-quiet button--compact"
+                    onClick={() => setConfirmRemoveSaved(true)}
+                  >
+                    <TrashIcon /> Remove from History
+                  </button>
+                  <button type="button" className="button button--secondary button--compact" onClick={onViewHistory}>
+                    <HistoryIcon /> View history
                   </button>
                 </>
               )}
@@ -350,6 +356,18 @@ export default function ScanScreen({
           }
         />
       )}
+      <ConfirmDialog
+        open={confirmRemoveSaved}
+        title="Remove this scan?"
+        confirmLabel="Remove scan"
+        onConfirm={async () => {
+          setConfirmRemoveSaved(false);
+          await removeSaved();
+        }}
+        onCancel={() => setConfirmRemoveSaved(false)}
+      >
+        <p>This removes the scan and its photo from this device’s history. You can’t undo this from here.</p>
+      </ConfirmDialog>
     </div>
   );
 }
