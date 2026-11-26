@@ -42,6 +42,28 @@ export const WaitIcon = () => (
   </Icon>
 );
 
+export const CloudCheckIcon = () => (
+  <Icon>
+    <path d="M7.5 18.5a4.5 4.5 0 0 1-.6-8.96A6.5 6.5 0 0 1 19.5 11a3.75 3.75 0 0 1-.5 7.5H7.5z" />
+    <path d="m9.5 14.5 1.7 1.7 3.5-3.5" />
+  </Icon>
+);
+
+export const CloudSyncIcon = () => (
+  <Icon>
+    <path d="M7.5 18.5a4.5 4.5 0 0 1-.6-8.96A6.5 6.5 0 0 1 19.5 11a3.75 3.75 0 0 1-.5 7.5H7.5z" />
+    <path d="M9 13.5a3 3 0 0 1 5-2l.8.8M14.8 10.2v2.2h-2.2" />
+    <path d="M15 14.5a3 3 0 0 1-5 2l-.8-.8M9.2 17.8v-2.2h2.2" />
+  </Icon>
+);
+
+export const CloudOffIcon = () => (
+  <Icon>
+    <path d="M7.5 18.5a4.5 4.5 0 0 1-.6-8.96A6.5 6.5 0 0 1 19.5 11a3.75 3.75 0 0 1-.5 7.5H7.5z" />
+    <path d="m5 5 14 14" />
+  </Icon>
+);
+
 export const CameraIcon = () => (
   <Icon>
     <path d="M3 8.5h3.5l1.5-2.5h8l1.5 2.5H21V19H3z" />

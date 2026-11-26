@@ -48,7 +48,7 @@ export default function HelpScreen({ onViewGuide, onViewDiseases }) {
         <details open>
           <summary>Taking a good photo</summary>
           <ol>
-            <li>Use daylight, and keep shadow and direct glare off the dropping.</li>
+            <li>Use even lighting with no shadows on the dropping.</li>
             <li>Get close so one dropping fills the square. Move the phone; do not zoom.</li>
             <li>Use a fresh dropping. Dry ones lose the colour the app relies on.</li>
             <li>Hold still until Light, Focus and Distance all show a tick.</li>

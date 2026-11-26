@@ -1,5 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { InstallPanel, ModelStatus, PrivacyNote } from './StatusPanels';
+import {
+  InstallPanel,
+  ModelStatus,
+  PrivacyNote,
+  SyncStatusIcon,
+} from './StatusPanels';
+import { getSyncStatusInfo } from '../lib/syncStatus';
 import { ACTIVE_MODEL } from '../content/models';
 import { INPUT_MODES } from '../lib/analysisInput';
 import { BUILD } from '../lib/buildInfo';
@@ -71,6 +77,7 @@ export default function Sidebar({
     user?.user_metadata?.name ||
     (isGuest ? 'Guest' : user?.email || null);
   const email = user?.email || null;
+  const syncInfo = getSyncStatusInfo(syncStatus, syncError, offlineAccount, offline);
 
   return (
     <aside
@@ -98,19 +105,13 @@ export default function Sidebar({
           </div>
         </div>
       )}
-      {offlineAccount && (
-        <p className="sidebar__sync" role="status">
-          Offline account — showing scan history saved on this device. Connect to sync or refresh cloud history.
-        </p>
-      )}
-      {syncStatus && syncStatus !== 'idle' && (
-        <p className="sidebar__sync" role="status">
-          {syncStatus === 'syncing' && 'Syncing scan history…'}
-          {syncStatus === 'synced' && 'Scan history synced to cloud.'}
-          {syncStatus === 'offline' && 'Offline — scans are queued to sync.'}
-          {syncStatus === 'error' && `Cloud sync failed: ${syncError || 'unknown error'}. Scans remain on this device.`}
-        </p>
-      )}
+      <div className={`sidebar__sync sidebar__sync--${syncInfo.tone}`} role="status">
+        <SyncStatusIcon status={syncStatus} />
+        <div>
+          <strong>{syncInfo.label}</strong>
+          <p>{syncInfo.message}</p>
+        </div>
+      </div>
       {isGuest && onLinkGoogle && (
         <div className="sidebar__account-actions">
           <button type="button" className="sidebar__link-account" onClick={onLinkGoogle} disabled={signingIn}>

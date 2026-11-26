@@ -9,7 +9,7 @@ import LandingPage from './components/LandingPage';
 import OnboardingDialog from './components/OnboardingDialog';
 import ScanScreen from './components/ScanScreen';
 import Sidebar from './components/Sidebar';
-import { StatusPill } from './components/StatusPanels';
+import { CloudSyncButton, StatusPill } from './components/StatusPanels';
 import { MenuIcon, MoonIcon, SunIcon } from './components/icons';
 import { NAV_ITEMS } from './components/navItems';
 import { useAuth } from './hooks/useAuth';
@@ -302,16 +302,24 @@ export default function App() {
         </button>
         <span className="topbar__title">FecalVision</span>
         <StatusPill offline={offline} offlineReady={offlineReady} />
-        <button
-          ref={themeToggleRef}
-          type="button"
-          className="theme-toggle"
-          aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-          onClick={onThemeClick}
-          {...diagnosticsHold.handlers()}
-        >
-          {dark ? <SunIcon size={20} /> : <MoonIcon size={20} />}
-        </button>
+        <div className="topbar__actions">
+          <CloudSyncButton
+            syncStatus={syncStatus}
+            syncError={syncError}
+            offlineAccount={offlineAccount}
+            offline={offline}
+          />
+          <button
+            ref={themeToggleRef}
+            type="button"
+            className="theme-toggle"
+            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={onThemeClick}
+            {...diagnosticsHold.handlers()}
+          >
+            {dark ? <SunIcon size={20} /> : <MoonIcon size={20} />}
+          </button>
+        </div>
       </header>
 
       <div className="app__body">

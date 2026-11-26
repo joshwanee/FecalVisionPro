@@ -10,7 +10,7 @@ const STEPS = [
   {
     icon: <CameraIcon />,
     title: 'Taking the photo',
-    desc: 'Get close. Fill the frame with one dropping. Use daylight.',
+    desc: 'Get close. Fill the frame with one dropping. Use even lighting.',
     camera: true,
   },
   {

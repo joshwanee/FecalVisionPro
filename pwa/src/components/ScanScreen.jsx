@@ -218,7 +218,7 @@ export default function ScanScreen({
               Check a dropping
             </h1>
             <p className="lead">
-              Photograph one fresh dropping in daylight. The check runs on this phone.
+              Photograph one fresh dropping in even lighting. The check runs on this phone.
             </p>
           </div>
 
@@ -242,7 +242,7 @@ export default function ScanScreen({
           )}
 
           <ol className="steps">
-            <li>Use daylight. Avoid shadow and direct glare.</li>
+            <li>Use even lighting with no shadows on the dropping.</li>
             <li>Get close: one dropping should fill the square.</li>
             <li>Hold steady until every check turns green.</li>
           </ol>
@@ -307,7 +307,7 @@ export default function ScanScreen({
               </h1>
               <p>
                 This photo doesn&rsquo;t look like a chicken dropping. Point the camera at a single
-                dropping, move close so it fills the frame, and use good daylight.
+                dropping, move close so it fills the frame, and use good lighting.
               </p>
             </div>
           </div>

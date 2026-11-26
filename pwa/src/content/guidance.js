@@ -52,7 +52,7 @@ export const GENERIC_GUIDANCE = {
 
 /** Retake tips shown whenever the app declines to call a result. */
 export const RETAKE_TIPS = [
-  'Retake in daylight, with no shadow falling across the dropping.',
+  'Retake in even lighting, with no shadow falling across the dropping.',
   'Get close so one dropping fills the square. Move the phone; do not zoom.',
   'Use a fresh dropping. Dry ones lose the colour the app relies on.',
   'Keep the phone still until the checks turn green.',

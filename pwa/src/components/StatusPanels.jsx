@@ -2,7 +2,98 @@ import { useEffect, useRef, useState } from 'react';
 import { MODEL_DOWNLOAD_MB } from '../content/performance';
 import { describeBackend } from '../lib/backend';
 import { getBackendInfo } from '../lib/fecalvision';
-import { CheckIcon, InstallIcon, ShieldIcon, WaitIcon, WarnIcon } from './icons';
+import { getSyncStatusInfo } from '../lib/syncStatus';
+import {
+  CheckIcon,
+  CloudCheckIcon,
+  CloudOffIcon,
+  CloudSyncIcon,
+  InstallIcon,
+  ShieldIcon,
+  WaitIcon,
+  WarnIcon,
+} from './icons';
+
+export function SyncStatusIcon({ status }) {
+  const IconComponent =
+    status === 'synced' ? CloudCheckIcon : status === 'syncing' ? CloudSyncIcon : CloudOffIcon;
+  return (
+    <span className={`sync-status__icon sync-status__icon--${status}`} aria-hidden="true">
+      <IconComponent />
+    </span>
+  );
+}
+
+export function CloudSyncButton({ syncStatus, syncError, offlineAccount, offline }) {
+  const [open, setOpen] = useState(false);
+  const controlRef = useRef(null);
+  const timerRef = useRef(null);
+  const info = getSyncStatusInfo(syncStatus, syncError, offlineAccount, offline);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOnOutsidePointer = (event) => {
+      if (!controlRef.current?.contains(event.target)) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+        setOpen(false);
+      }
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+        setOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePointer);
+      document.removeEventListener('keydown', closeOnEscape);
+      clearTimeout(timerRef.current);
+    };
+  }, [open]);
+
+  const toggle = () => {
+    clearTimeout(timerRef.current);
+    timerRef.current = null;
+    if (open) {
+      setOpen(false);
+      return;
+    }
+
+    setOpen(true);
+    timerRef.current = setTimeout(() => {
+      setOpen(false);
+      timerRef.current = null;
+    }, 2000);
+  };
+
+  return (
+    <div ref={controlRef} className={`sync-control sync-control--${info.tone}${open ? ' sync-control--open' : ''}`}>
+      <button
+        type="button"
+        className="sync-status-button"
+        aria-label={`Cloud sync: ${info.label}`}
+        aria-expanded={open}
+        aria-controls="cloud-sync-status-popup"
+        onClick={toggle}
+      >
+        <SyncStatusIcon status={syncStatus} />
+      </button>
+      <div
+        id="cloud-sync-status-popup"
+        className={`sync-status-popup${open ? ' sync-status-popup--open' : ''}`}
+        role="status"
+        aria-hidden={!open}
+      >
+        <strong>{info.label}</strong>
+        <p>{info.message}</p>
+      </div>
+    </div>
+  );
+}
 
 /**
  * Top-bar pill: one glance says (a) whether there is signal and (b) whether the
@@ -30,7 +121,7 @@ export function StatusPill({ offline, offlineReady }) {
   useEffect(() => {
     setExpanded(true);
     clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => setExpanded(false), 3000);
+    timerRef.current = setTimeout(() => setExpanded(false), 2000);
     return () => clearTimeout(timerRef.current);
   }, [tone, text]);
 
